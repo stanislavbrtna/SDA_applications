@@ -1481,7 +1481,7 @@ function update {
   checkJack();
   
   # arg2: [num]back_btn_id - when 0, app is suspended upon back button press
-  if(sys.hw.getLcdState()) {
+  if(sys.hw.getLcdState() and playFlg == 0) {
     sys.os.gui.btnCtrl(sys.os.gui.getMainScr(), bkBtn);
   } else {
     if(sys.hw.btn.getEvent(BTN_RIGHT) == EV_PRESSED) {
