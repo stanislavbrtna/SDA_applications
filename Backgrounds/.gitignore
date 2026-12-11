@@ -1,2 +1,3 @@
 *.p16
-!.gitignore
+*.jpg
+!bg-changer.p16

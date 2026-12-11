@@ -291,7 +291,7 @@ function update {
   if(sys.gui.getEventC(btn) == EV_RELEASED) {
     sys.gui.setGrayout(set, 1);
     sys.gui.setStr(scr, "");
-    sys.os.subProcess("lib/fsl2.svs", &callRet, "Backgrounds/", 1, "-lock -filter p16");
+    sys.os.subProcess("lib/fsl2.svs", &callRet, "Backgrounds/", 1, "-lock -filter p16 -filter2 jpg");
     return;
   }
   
