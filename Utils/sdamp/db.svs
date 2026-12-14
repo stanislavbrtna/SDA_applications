@@ -23,7 +23,7 @@ function dbReset {
   sys.fs.db.setColumn(3, "files", 0);  # number of files
   sys.fs.db.setColumn(4, "total", 0);  # total size of all files in bytes
   sys.fs.db.setColumn(5, "parent", 0); # parent folder id (0 - none);
-  sys.fs.db.setColumn(6, "folders", 0); # parent folder id (0 - none);
+  sys.fs.db.setColumn(6, "folders", 0);# number of sub-folders
   
   sys.fs.db.idEnable("id");
   sys.fs.db.setIndex("id");
@@ -138,6 +138,16 @@ function dbRescanFl { # todo: arg0 - folder id
   local noSubf = 0;
   local total = 0;
   
+  if (fname == "") {
+    print("Folder id:" + arg0 + " borked, removing...");
+    
+    sys.fs.db.selectTable("folders");
+    sys.fs.db.selectRowId(arg0);
+    sys.fs.db.dropRow();
+
+    return;
+  }
+  
   # check file count...
   
   for(local findfil = sys.fs.find("", fname); findfil != ""; findfil = sys.fs.findNext();) {
@@ -171,6 +181,9 @@ function dbRescanFl { # todo: arg0 - folder id
       sys.fs.db.selectTable("songs");
       if(sys.fs.db.selectRowStr("path", fname + "/" + findfil, 0, 0)) {
         #print("File already exists...");
+        if(sys.fs.db.getEntry("folderId") != arg0) {
+          sys.fs.db.setEntry("folderId", arg0);
+        }
       } else {
         dbAddmp3(findfil, fname + "/" + findfil, arg0);
       }
@@ -184,6 +197,17 @@ function dbRescanFl { # todo: arg0 - folder id
     sys.fs.db.selectRowId(arg0);
     sys.fs.db.dropRow();
     print("dbRescanFl: no songs, dropping");
+    return;
+  }
+
+  sys.fs.db.selectTable("folders");
+  local parent = sys.fs.db.getEntry("parent");
+
+  if(parent != 0 and not sys.fs.db.selectRowId(parent)) {
+    sys.fs.db.selectTable("folders");
+    sys.fs.db.selectRowId(arg0);
+    sys.fs.db.dropRow();
+    print("dbRescanFl: dead parent folder, dropping");
     return;
   }
   
@@ -207,6 +231,7 @@ function dbAddFold(path, parentId) {
     # ignore existing entries
     if(sys.fs.db.selectRowStr("name", path, 0, 0)) {
       print("dbAddFold: Folder already exists...");
+      sys.fs.db.setEntry("parent", parentId);
       return;
     }
   }
@@ -289,7 +314,9 @@ function dbCheck {
         continue;
       }
       
-      if(sys.fs.db.getEntry("total") == 0 and sys.fs.db.getEntry("scanAt") != 0) {
+      if(sys.fs.db.getEntry("total") == 0 and
+         sys.fs.db.getEntry("folders") == 0 and 
+         sys.fs.db.getEntry("scanAt") != 0) {
         print("Removing empty: " + sys.fs.db.getEntry("name"));
         sys.fs.db.dropRow();
         i--;

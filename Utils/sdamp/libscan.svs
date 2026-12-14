@@ -159,6 +159,7 @@ function scnUpd {
         counter--;
         print("dropDone");
       }
+
       counter++;
       progress++;
       spinner();

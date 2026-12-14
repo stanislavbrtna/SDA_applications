@@ -1101,10 +1101,18 @@ function callRet {
   
   print("argument0: " + "music/" + arg0);
   
-  dbAddFold("music/" + arg0);
-  dbRescanFl(sys.fs.db.getEntry("id"));
+  dbAddFold("music/" + arg0, 0);
+  local id = sys.fs.db.getEntry("id");
   
-  ldFolder(dispFolder);
+  if(id) {
+    print("Rescan folder id: " + id);
+    dbRescanFl(id);
+    sys.fs.db.sync();
+    ldFolder(dispFolder);
+  } else {
+    print("Folder not found?!?");
+  }
+  
 }
 
 function ldSearch {
