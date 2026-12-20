@@ -6,6 +6,7 @@ import "lib/inc/com.svs"
 function init {
   sys.os.checkVer(1310);
   sys.os.setSingular();
+  sys.os.setName("TaskBox");
   
   scr = sys.gui.addScreen();
   sys.gui.setRelInit(1);
@@ -148,7 +149,7 @@ function init {
   
   show_archive = 0;
   
-  if(sys.fs.exists("taskbox.db")) {
+  if (sys.fs.exists("taskbox.db")) {
     sys.fs.db.open("taskbox.db");
   } else {
     db_init();
@@ -161,7 +162,6 @@ function init {
   sys.fs.conf.close();
   
   set_cat(current_cat);
-  
   
   load_group(1);
 }
@@ -582,7 +582,6 @@ function load_groups {
 
  # loads single task in the list screen
 function load_group { # arg0: group id
-  
   sys.gui.destroy(sList);
   sList = sys.gui.addScreen(0, 1, 8, 10, scr);
   local i = 0;
