@@ -467,7 +467,7 @@ function rldFiles {
       fScrBtns[i] = findfil;
       i++;
     } else {
-      if(sys.fs.isDir(findfil) or instr(findfil, "."+ filter) or instr(findfil, "."+filter2)) {
+      if(sys.fs.isDir(findfil) or instr(findfil, "." + filter) or instr(findfil, "." + filter2)) {
         fScrBtns[i] = findfil;
         i++;
       }
