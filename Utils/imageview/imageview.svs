@@ -161,7 +161,7 @@ function update {
   }
   
   if(sys.gui.getEventC(br) == EV_RELEASED) {
-    local findfil;
+    local findfil = "";
     for(findfil = sys.fs.find("p16", "."); findfil != ""; findfil = sys.fs.findNext();) {
       if (findfil == fname) {
         findfil = sys.fs.findNext();
@@ -172,6 +172,21 @@ function update {
         }
         sys.gui.setGrayout(br, 1);
         break;
+      }
+    }
+
+    if(findfil == "") {
+      for(findfil = sys.fs.find("jpg", "."); findfil != ""; findfil = sys.fs.findNext();) {
+        if (findfil == fname) {
+          findfil = sys.fs.findNext();
+          if (findfil != "") {
+            set_img(findfil);
+            sys.gui.setGrayout(bl, 0);
+            break;
+          }
+          sys.gui.setGrayout(br, 1);
+          break;
+        }
       }
     }
   }
