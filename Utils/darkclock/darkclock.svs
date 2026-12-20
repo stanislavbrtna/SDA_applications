@@ -1,10 +1,17 @@
+function tr(en, cs) {
+  if (sys.os.getLang() == SVP_LANG_CZ) {
+    return cs;
+  }
+  return en;
+}
+
 function init {
     screen = sys.gui.addScreen();
     sys.os.gui.setMainScr(screen);
     sys.gui.setRelInit(1);
     sys.os.setSingular();
     
-    b_time = sys.gui.addButton(1, 1, 5, 1, "Zadej čas", screen);
+    b_time = sys.gui.addButton(1, 1, 5, 1, tr("Set time", "Zadej čas"), screen);
     
     b_start = sys.gui.addButton(6, 6, 3, 1, "Start", screen);
     
@@ -17,8 +24,8 @@ function init {
     
     t_time = sys.gui.addText(1, 4, 8, 1, "0 m 0 s", screen);
     
-    t_counter = sys.gui.addText(1, 8, 8, 1, "0. opakování", screen);
-    
+    t_counter = sys.gui.addText(1, 8, 8, 1, tr("0 repeats", "0. opakování"), screen);
+
     ov_id = 0;
     
     ov_time = 0;
@@ -84,7 +91,7 @@ function load_state {
   }
   
   update_time();
-  sys.gui.setStr(t_counter,repetition + ". opakování");
+  sys.gui.setStr(t_counter,repetition + tr(" repeats", ". opakování"));
 } 
 
 
@@ -133,7 +140,7 @@ function update {
     
     if (sys.gui.getEventC(b_reset) == EV_RELEASED) {
         repetition = 0;
-        sys.gui.setStr(t_counter, repetition + ". opakování");
+        sys.gui.setStr(t_counter, repetition + tr(" repeats", ". opakování"));
         store_state();
     }
     
@@ -147,7 +154,7 @@ function update {
         
         if (time_current > time_overall and beeper == 0) {
             repetition++;
-            sys.gui.setStr(t_counter,repetition + ". opakování");
+            sys.gui.setStr(t_counter,repetition + tr(" repeats", ". opakování"));
             beeper = sys.time.get() - 5;
         }
         
@@ -223,7 +230,7 @@ function init_overlay {
     b_ps1 = sys.gui.addButton(5, 1, 1, 1, "+", ov_screen);
     t_ov_time = sys.gui.addText(2, 3, 5, 1, "0 m 0 s", ov_screen);
 
-    b_ok = sys.gui.addButton(5, 5, 2, 1, "Ok", ov_screen);
+    b_ok = sys.gui.addButton(5, 5, 2, 1, tr("Set", "OK"), ov_screen);
     b_cancel = sys.gui.addButton(1, 5, 3, 1, "Cancel", ov_screen);
     
     ov_time = 0;
