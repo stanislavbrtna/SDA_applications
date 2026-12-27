@@ -8,6 +8,8 @@ Features:
     [x] folder change detect & rescan
   [x] search
   [x] show currently playing
+  [ ] search to queue
+  [ ] search folders
 [x] Queue
   [x] screen
 [] Playback
@@ -18,7 +20,7 @@ Features:
     [x] song
     [-] folder
     [-] queue
-  [] scrolling current text
+  [x] scrolling current text
 [] Settings
   [] currentFolder/currentSong store/load
   [] rnd store/load
@@ -46,7 +48,7 @@ function init {
   sys.os.setName("SdaAMP");
   scrSpacer(scr);
   
-  sys.gui.setXOffset(sys.gui.addImage(1, 0, 10, 3, "logo.sic", scr), 8);
+  sys.gui.setXOffset(sys.gui.addImage(1, 0, 10, 3, "icons/logo.sic", scr), 8);
   
   sName = sys.gui.addScreen(1, 2, 8, 1, scr);
 
@@ -74,7 +76,7 @@ function init {
   sys.gui.setGhost(bRandom, 1);
   
   bLoop = sys.gui.addButton(3, 8, 2, 1, "", scr);
-  sys.gui.setIcon(bLoop, "repeat.sic");
+  sys.gui.setIcon(bLoop, "icons/repeat.sic");
   sys.gui.setYOffset(bLoop, 3);
   sys.gui.setXOffset(bLoop, 16);
   sys.gui.setGhost(bLoop, 1);
@@ -82,27 +84,27 @@ function init {
   slVol = sys.gui.addSliderH(5, 8, 4, 1, 1000, sys.pcm.getVolume(), scr);
   sys.gui.setYOffset(slVol, 0);
   
-  sys.gui.setIcon(slVol, "vol-sld.sic");
+  sys.gui.setIcon(slVol, "icons/vol-sld.sic");
   
   bPrev = sys.gui.addButton(1, 10, 2, 2, "", scr);
   sys.gui.setXOffset(bPrev, 16);
   sys.gui.setYOffset(bPrev, 8);
-  sys.gui.setIcon(bPrev, "prev.sic");
+  sys.gui.setIcon(bPrev, "icons/prev.sic");
  
   bPlay = sys.gui.addButton(3, 10, 2, 2, "", scr);
   sys.gui.setXOffset(bPlay, 9);
   sys.gui.setYOffset(bPlay, 8);
-  sys.gui.setIcon(bPlay, "play.sic");
+  sys.gui.setIcon(bPlay, "icons/play.sic");
  
   bStop = sys.gui.addButton(5, 10, 2, 2, "", scr);
   sys.gui.setYOffset(bStop, 8);
   sys.gui.setXOffset(bStop, 9);
-  sys.gui.setIcon(bStop, "stop.sic");
+  sys.gui.setIcon(bStop, "icons/stop.sic");
 
   bNext = sys.gui.addButton(7, 10, 2, 2, "", scr);
   sys.gui.setXOffset(bNext, 16);
   sys.gui.setYOffset(bNext, 8);
-  sys.gui.setIcon(bNext, "next.sic");
+  sys.gui.setIcon(bNext, "icons/next.sic");
   
   # Library screen
   sLib = sys.gui.addScreen();
@@ -116,12 +118,12 @@ function init {
   bLQueue = sys.gui.addButton(9, 7, 1, 1, "Q", sLib);
   
   bLfolder = sys.gui.addButton(7, 11, 2, 1, "", sLib);
-  sys.gui.setIcon(bLfolder, "folder.sic");
+  sys.gui.setIcon(bLfolder, "icons/folder.sic");
   sys.gui.setXOffset(bLfolder, 12);
   sys.gui.setYOffset(bLfolder, 3);
   
   bLSearch = sys.gui.addButton(4, 11, 2, 1, "", sLib);
-  sys.gui.setIcon(bLSearch, "search.sic");
+  sys.gui.setIcon(bLSearch, "icons/search.sic");
   sys.gui.setXOffset(bLSearch, 15);
   
   bLBack = sys.gui.addButton(1, 11, 2, 1, "", sLib);
@@ -290,7 +292,7 @@ function ldQueue {
       " " + get_fname(sys.fs.db.getEntry("name")),
       sLibIn
     );
-    sys.gui.setIcon(buttons[i], "song.sic");
+    sys.gui.setIcon(buttons[i], "icons/song.sic");
     sys.gui.setXOffset(buttons[i], 6);
     sys.gui.setYOffset(buttons[i], 3);
   
@@ -309,7 +311,7 @@ function ldQueue {
         sys.gui.setXOffset(bQDown, 2);
         
         bQPlay = sys.gui.addButton(2, y, 3, 1, "Play", sLibIn);
-        sys.gui.setIcon(bQPlay, "play_mini.sic");
+        sys.gui.setIcon(bQPlay, "icons/play_mini.sic");
         sys.gui.setXOffset(bQPlay, 6);
         sys.gui.setYOffset(bQPlay, 5);
         
@@ -347,7 +349,7 @@ function ldFolders {
   
   if(folderBegin != 0) {
     bListPrev = sys.gui.addButton(0, 0, 7, 2,"", sLibIn);
-    sys.gui.setIcon(bListPrev, "up.sic");
+    sys.gui.setIcon(bListPrev, "icons/up.sic");
     sys.gui.setYOffset(bListPrev, 5);
     sys.gui.setXOffset(bListPrev, 110);
     yadd += 2;
@@ -357,14 +359,18 @@ function ldFolders {
     y++;
     yadd++;
   }
-  
+
+  sys.fs.db.selectTable("folders");
+  if (not sys.fs.db.selectRow(folderBegin)) {
+    libLen = y;
+    setSlider(yadd);
+    return;
+  }
+
   for(local i = 0; i < 250; i++;) {
-    sys.fs.db.selectTable("folders");
-    
-    if (not sys.fs.db.selectRow(i + folderBegin)) {
-      continue;
+    if (not sys.fs.db.nextRow()) {
+      break
     }
-    
     if (sys.fs.db.getEntry("parent") != 1) {
       continue;
     }
@@ -377,7 +383,7 @@ function ldFolders {
     
     if(y == len(ids)) {
       bListNext = sys.gui.addButton(0, yadd, 7, 2,"", sLibIn);
-      sys.gui.setIcon(bListNext, "down.sic");
+      sys.gui.setIcon(bListNext, "icons/down.sic");
       sys.gui.setYOffset(bListNext, 5);
       sys.gui.setXOffset(bListNext, 110);
       yadd++;
@@ -399,7 +405,7 @@ function ldFolder { # folder_id
   inFolders = 0;
   bListBk = sys.gui.addButton(0, 0, 4, 1, "", sLibIn);
   sys.gui.addText(4, 0, 3, 1, "", sLibIn);
-  sys.gui.setIcon(bListBk, "up_dir.sic");
+  sys.gui.setIcon(bListBk, "icons/up_dir.sic");
   sys.gui.setYOffset(bListBk, 5);
   sys.gui.setXOffset(bListBk, 64);
   
@@ -408,7 +414,7 @@ function ldFolder { # folder_id
   
   if(filesBegin != 0) {
     bListPrev = sys.gui.addButton(0, 1, 7, 2,"", sLibIn);
-    sys.gui.setIcon(bListPrev, "up.sic");
+    sys.gui.setIcon(bListPrev, "icons/up.sic");
     sys.gui.setYOffset(bListPrev, 5);
     sys.gui.setXOffset(bListPrev, 110);
     yadd += 2;
@@ -488,7 +494,7 @@ function ldFolder { # folder_id
     
     if(y == len(ids)) {
       bListNext = sys.gui.addButton(0, y + 1 + yadd, 7, 2,"", sLibIn);
-      sys.gui.setIcon(bListNext, "down.sic");
+      sys.gui.setIcon(bListNext, "icons/down.sic");
       sys.gui.setYOffset(bListNext, 5);
       sys.gui.setXOffset(bListNext, 110);
       yadd++;
@@ -836,11 +842,11 @@ function playPrev {
 
 function selectList { # id, play0-1
   if(arg1) {
-    sys.gui.setIcon(arg0, "play_mini.sic");
+    sys.gui.setIcon(arg0, "icons/play_mini.sic");
     sys.gui.setXOffset(arg0, 11);
     sys.gui.setYOffset(arg0, 5);
   } else {
-    sys.gui.setIcon(arg0, "song.sic");
+    sys.gui.setIcon(arg0, "icons/song.sic");
     sys.gui.setXOffset(arg0, 6);
     sys.gui.setYOffset(arg0, 3);
   }
@@ -925,8 +931,12 @@ function playFile { # path, duration
   sys.gui.setVisible(tSmplRate, 1);
   
   local bitrate = sys.pcm.getBitRate(arg0);
-  if(bitrate) {
+  local ext = substr(arg0, len(arg0) - 3, len(arg0));
+  if (bitrate) {
     sys.gui.setStr(tBitRate, bitrate + "kbps");
+    sys.gui.setVisible(tBitRate, 1);
+  } else if(upper(ext) == "FLAC") {
+    sys.gui.setStr(tBitRate, "FLAC");
     sys.gui.setVisible(tBitRate, 1);
   } else {
     sys.gui.setVisible(tBitRate, 0);
@@ -1263,7 +1273,7 @@ function updMain {
     if (i == 1) {
       random = 2;
       sys.gui.setGhost(bRandom, 0);
-      sys.gui.setIcon(bRandom, "shuffle.sic");
+      sys.gui.setIcon(bRandom, "icons/shuffle.sic");
     }
     if (i == 2) {
       random = 1;
