@@ -334,9 +334,18 @@ function editUpdRep {
 function editUpdate {
   sys.os.gui.handleText(tEvName);
   sys.os.gui.handleText(tEvDescr);
-  
+
+  if (sys.gui.getTexAct(tEvDescr) != tEvD) {
+    if(sys.gui.getTexAct(tEvDescr)) {
+      sys.gui.setYOffset(sEdit, -96);
+    } else {
+      sys.gui.setYOffset(sEdit, 0);
+    }
+    tEvD = sys.gui.getTexAct(tEvDescr);
+  }
+
   if (sys.gui.getEventC(bECancel) == EV_RELEASED) {
-    if(currentEvent != -1){
+    if (currentEvent != -1){
       loadEvent(currentEvent);
       sys.os.gui.setMainScr(sView);
     } else {

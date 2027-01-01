@@ -36,11 +36,22 @@ function taskEdInit {
   
   oTto = 0;
   menuDelete = 0;
+  tEvD = 0;
 }
 
 function taskUpdate {
   sys.os.gui.handleText(tTaName);
   sys.os.gui.handleText(tTaDescr);
+
+  # it uses the same global var as events...
+  if (sys.gui.getTexAct(tTaDescr) != tEvD) {
+    if(sys.gui.getTexAct(tTaDescr)) {
+      sys.gui.setYOffset(sTEdit, -96);
+    } else {
+      sys.gui.setYOffset(sTEdit, 0);
+    }
+    tEvD = sys.gui.getTexAct(tTaDescr);
+  }
   
   if (sys.gui.getEventC(bTECancel) == EV_RELEASED) {
     dayReload();
